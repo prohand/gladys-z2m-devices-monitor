@@ -213,7 +213,7 @@ En **Panel → Editar → Nuevo widget**, añada el widget **Salud Zigbee**. De 
 vistazo muestra:
 
 - tres contadores: dispositivos **en silencio**, **vivos** y **vigilados**;
-- el estado del **bridge de Zigbee2MQTT**;
+- el estado del **bridge de Zigbee2MQTT**, con su versión;
 - la lista de dispositivos en silencio, con el tiempo que lleva callado cada uno
   (o «nunca visto»). A partir de 9 dispositivos, la última fila indica cuántos
   otros están en silencio.

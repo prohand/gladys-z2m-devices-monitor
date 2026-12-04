@@ -6,6 +6,7 @@ import {
   parseBridgeEvent,
   parseBridgeGroups,
   parseBridgeState,
+  parseBridgeVersion,
   parseLastSeen,
   parsePayload,
 } from '../src/z2m/payloads.js';
@@ -110,4 +111,18 @@ test('parseBridgeGroups keeps the group names and tolerates junk', () => {
     ['living room', 'garden/lights'],
   );
   assert.equal(parseBridgeGroups('not a list'), undefined);
+});
+
+test('parseBridgeVersion keeps the version of bridge/info and nothing else', () => {
+  assert.equal(parseBridgeVersion({ version: '2.7.1', commit: 'abc1234', config: {} }), '2.7.1');
+  assert.equal(parseBridgeVersion({ version: ' 2.7.1-dev ' }), '2.7.1-dev');
+});
+
+// The version goes in a 40-character widget row, before the bridge state.
+test('parseBridgeVersion ignores a missing, empty or overlong version', () => {
+  for (const payload of [undefined, null, '', 'online', [], {}, { version: 2 }, { version: ' ' }]) {
+    assert.equal(parseBridgeVersion(payload), undefined, JSON.stringify(payload));
+  }
+  assert.equal(parseBridgeVersion({ version: 'x'.repeat(21) }), undefined);
+  assert.equal(parseBridgeVersion({ version: 'x'.repeat(20) }), 'x'.repeat(20));
 });

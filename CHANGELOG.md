@@ -6,6 +6,11 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The widget shows the Zigbee2MQTT version on the bridge row (`2.14.4 — online`),
+  read from `bridge/info`.
+
 ## [2.4.3] - 2026-11-16
 
 - Maintenance release, no functional change.

@@ -8,6 +8,7 @@
 //   zigbee2mqtt/bridge/groups           -> the groups: they publish, but are no devices
 //   zigbee2mqtt/bridge/state            -> the bridge itself is online/offline
 //   zigbee2mqtt/bridge/event            -> device_announce, device_leave...
+//   zigbee2mqtt/bridge/info             -> the bridge itself: its version (retained)
 //   zigbee2mqtt/<friendly name>         -> a report FROM the device  ✔ life
 //   zigbee2mqtt/<friendly name>/<attr>  -> a single attribute        ✔ life
 //   zigbee2mqtt/<friendly name>/availability -> Zigbee2MQTT's own verdict
@@ -28,6 +29,7 @@ export const TOPIC_KINDS = {
   BRIDGE_GROUPS: 'bridge-groups',
   BRIDGE_STATE: 'bridge-state',
   BRIDGE_EVENT: 'bridge-event',
+  BRIDGE_INFO: 'bridge-info',
   BRIDGE_OTHER: 'bridge-other',
   DEVICE_STATE: 'device-state',
   DEVICE_AVAILABILITY: 'device-availability',
@@ -64,6 +66,9 @@ export function parseTopic(topic, baseTopic, knownFriendlyNames = new Set()) {
   }
   if (rest === 'bridge/event') {
     return { kind: TOPIC_KINDS.BRIDGE_EVENT };
+  }
+  if (rest === 'bridge/info') {
+    return { kind: TOPIC_KINDS.BRIDGE_INFO };
   }
   if (rest === 'bridge' || rest.startsWith('bridge/')) {
     return { kind: TOPIC_KINDS.BRIDGE_OTHER };

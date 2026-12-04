@@ -221,7 +221,7 @@ Füge unter **Dashboard → Bearbeiten → Neues Widget** das Widget
 **Zigbee-Zustand** hinzu. Es zeigt auf einen Blick:
 
 - drei Zähler: **stumme**, **lebendige** und **überwachte** Geräte;
-- den Zustand der **Zigbee2MQTT-Bridge**;
+- den Zustand der **Zigbee2MQTT-Bridge** mit ihrer Version;
 - die Liste der stummen Geräte, jeweils mit der Dauer ihrer Funkstille (oder „nie
   gesehen“). Ab 9 Geräten gibt die letzte Zeile an, wie viele weitere stumm sind.
 
