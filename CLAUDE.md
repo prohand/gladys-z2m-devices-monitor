@@ -182,6 +182,11 @@ them):
   state cannot be heard then. A switch to another broker or base topic (`sameZigbee2mqttInstance`)
   is another bridge: its state is forgotten (`forgetBridge` + `reset`), so the new one starts from a
   baseline instead of announcing a flip against the old one.
+- `bridge_offline` waits `bridge_offline_delay_seconds` (default 60, 0 = at once): a Zigbee2MQTT
+  restart is offline for seconds, and a bridge back within the delay announces nothing at all. The
+  clock is the monitor's `bridgeOfflineSince` (when `offline` was heard, not persisted: a bridge
+  offline at start is counted from the start); `index.js` arms a timer for the end of the delay so
+  the event is not left to the tick. `bridge_online` is never delayed.
 - Events go out after the states, so a scene reading `Alive` sees the new value. A failed event is
   not retried. Never fire an event from a scene action handler (the scene would loop).
 - Scene/widget keys, field keys, variable and output keys are stored by the user's scenes and

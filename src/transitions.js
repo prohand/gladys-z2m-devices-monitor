@@ -114,6 +114,16 @@ export class AliveTransitions {
  *   - "not heard yet" (`null`, right after a restart) is not a state: the
  *     saved one is kept until the retained message arrives.
  *
+ * One difference: going offline is only announced once the bridge has stayed
+ * offline for `delayMs` (`bridge_offline_delay_seconds`). A Zigbee2MQTT restart
+ * — an update, a configuration change — is offline for a few seconds then back,
+ * and two notifications about it would teach the user to ignore the third. A
+ * bridge back within the delay announces nothing at all; one back after it
+ * announces `online` as usual. The clock is `bridgeOfflineSince` from the
+ * snapshot, i.e. when the monitor heard `offline`, not when a pass ran. It is
+ * not persisted: a bridge already offline when the container starts is counted
+ * from the start, so it is announced one delay after it.
+ *
  * Evaluated once per publish pass, like the devices: a flip and its reverse
  * that both land before the next pass cancel out — a pass is asked the moment
  * the state changes, so that window is short, except while Gladys is
@@ -127,20 +137,31 @@ export class BridgeTransitions {
   }
 
   /**
-   * Compare the bridge state of a snapshot with the last one and advance it.
+   * Compare the bridge state of a snapshot with the last one announced, and
+   * advance it — except while an `offline` is still within its delay, which
+   * leaves the announced state as it is (so a quick return is no flip).
    * @param {object} snapshot - A `DevicesMonitor.snapshot()` result.
+   * @param {object} [options] - Options.
+   * @param {number} [options.now] - Current time (ms since epoch).
+   * @param {number} [options.delayMs] - How long `offline` must last to be announced.
    * @returns {'online'|'offline'|null} The flip, or null when there is none.
    */
-  diff(snapshot) {
-    const current = snapshot.summary.bridgeOnline;
+  diff(snapshot, { now = Date.now(), delayMs = 0 } = {}) {
+    const { bridgeOnline: current, bridgeOfflineSince } = snapshot.summary;
     if (typeof current !== 'boolean') {
       return null;
     }
-    const previous = this.online;
-    this.online = current;
-    if (previous === null || previous === current) {
+    if (this.online === null) {
+      this.online = current; // baseline
       return null;
     }
+    if (this.online === current) {
+      return null;
+    }
+    if (!current && now - (bridgeOfflineSince ?? now) < delayMs) {
+      return null; // maybe only a restart: wait
+    }
+    this.online = current;
     return current ? 'online' : 'offline';
   }
 

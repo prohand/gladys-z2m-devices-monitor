@@ -59,6 +59,11 @@ export const DEFAULT_CONFIG = {
   ignored_devices: '', // friendly names and/or IEEE addresses, comma separated
   monitor_disabled_devices: false, // devices flagged `disabled` in Zigbee2MQTT
   check_interval_seconds: 60, // how often the alive state is re-evaluated
+  // How long the bridge must stay offline before `bridge_offline` fires. A
+  // Zigbee2MQTT restart (an update, a configuration change) is offline for a
+  // few seconds then back: announcing it would be two notifications about
+  // nothing. 0 announces at once.
+  bridge_offline_delay_seconds: 60,
 };
 
 // URL schemes `mqtt.js` can actually open a stream for. An unknown scheme is not
@@ -184,6 +189,10 @@ export function normalizeConfig(raw = {}) {
       raw.check_interval_seconds,
       DEFAULT_CONFIG.check_interval_seconds,
     ),
+    bridge_offline_delay_seconds: toNonNegativeNumber(
+      raw.bridge_offline_delay_seconds,
+      DEFAULT_CONFIG.bridge_offline_delay_seconds,
+    ),
   };
 }
 
@@ -246,4 +255,19 @@ function splitEntries(raw) {
 function toPositiveNumber(value, fallback) {
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+/**
+ * Coerce a numeric field where 0 means something (no delay), falling back to
+ * the default when it is missing, negative or not a number.
+ * @param {unknown} value - Raw value.
+ * @param {number} fallback - Default declared in the manifest.
+ * @returns {number} A finite number, 0 or more.
+ */
+function toNonNegativeNumber(value, fallback) {
+  if (value === undefined || value === null || value === '') {
+    return fallback;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }

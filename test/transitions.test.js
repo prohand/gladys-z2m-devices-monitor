@@ -273,3 +273,79 @@ test('forgetBridge clears the bridge state and version, and lifts the deafness',
   assert.equal(summary.bridgeVersion, null);
   assert.equal(monitor.hearing, true);
 });
+
+// A Zigbee2MQTT restart (an update) is offline for a few seconds: no
+// notification at all, neither `offline` nor `online`.
+test('a bridge back within the delay announces nothing', () => {
+  const { monitor, clock } = createMonitor();
+  const bridge = new BridgeTransitions();
+  const delayMs = 60_000;
+  const diff = () => bridge.diff(monitor.snapshot(), { now: clock.now(), delayMs });
+  diff();
+
+  monitor.setBridgeOnline(false);
+  assert.equal(diff(), null, 'maybe only a restart');
+  clock.advanceMinutes(0.5);
+  assert.equal(diff(), null);
+  monitor.setBridgeOnline(true);
+  assert.equal(diff(), null, 'back in time: nothing happened');
+  assert.equal(bridge.serialize(), true);
+});
+
+test('a bridge offline past the delay is announced, then its return', () => {
+  const { monitor, clock } = createMonitor();
+  const bridge = new BridgeTransitions();
+  const delayMs = 60_000;
+  const diff = () => bridge.diff(monitor.snapshot(), { now: clock.now(), delayMs });
+  diff();
+
+  monitor.setBridgeOnline(false);
+  clock.advanceMinutes(0.5);
+  assert.equal(diff(), null);
+  // Repeated `offline` messages do not restart the clock.
+  monitor.setBridgeOnline(false);
+  clock.advanceMinutes(0.5);
+  assert.equal(diff(), 'offline');
+  assert.equal(diff(), null, 'announced once');
+  clock.advanceMinutes(10);
+  monitor.setBridgeOnline(true);
+  assert.equal(diff(), 'online', 'the return is never delayed');
+});
+
+test('a delay of 0 announces offline at once', () => {
+  const { monitor, clock } = createMonitor();
+  const bridge = new BridgeTransitions();
+  bridge.diff(monitor.snapshot(), { now: clock.now(), delayMs: 0 });
+  monitor.setBridgeOnline(false);
+  assert.equal(bridge.diff(monitor.snapshot(), { now: clock.now(), delayMs: 0 }), 'offline');
+});
+
+// The offline clock is not persisted: a bridge found offline at start is
+// counted from then, and announced one delay later.
+test('a bridge found offline at start is announced one delay later', () => {
+  const clock = createClock();
+  const monitor = new DevicesMonitor({ config: normalizeConfig(), now: clock.now });
+  const bridge = new BridgeTransitions();
+  bridge.restore(true);
+  const diff = () => bridge.diff(monitor.snapshot(), { now: clock.now(), delayMs: 60_000 });
+
+  monitor.setBridgeOnline(false); // the retained `offline`
+  assert.equal(diff(), null);
+  clock.advanceMinutes(1);
+  assert.equal(diff(), 'offline');
+});
+
+test('the monitor records when the bridge went offline, and clears it', () => {
+  const { monitor, clock } = createMonitor();
+  assert.equal(monitor.snapshot().summary.bridgeOfflineSince, null);
+  monitor.setBridgeOnline(false);
+  const since = clock.now();
+  clock.advanceMinutes(1);
+  monitor.setBridgeOnline(false);
+  assert.equal(monitor.snapshot().summary.bridgeOfflineSince, since, 'kept on a repeat');
+  monitor.setBridgeOnline(true);
+  assert.equal(monitor.snapshot().summary.bridgeOfflineSince, null);
+  monitor.setBridgeOnline(false);
+  monitor.forgetBridge();
+  assert.equal(monitor.snapshot().summary.bridgeOfflineSince, null);
+});

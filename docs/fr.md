@@ -283,10 +283,13 @@ plutôt que les appareils : **Le bridge Zigbee2MQTT passe hors ligne** et **Le
 bridge Zigbee2MQTT revient en ligne**. Ils n'ont ni filtre ni variable : une
 action **Envoyer un message** avec votre propre texte suffit.
 
-- ils suivent ce que Zigbee2MQTT publie sur `bridge/state` : un arrêt ou un
-  redémarrage (une mise à jour, par exemple) donne _hors ligne_ puis _en
-  ligne_ ; après un plantage, c'est le broker qui l'annonce, dans la minute et
-  demie ;
+- ils suivent ce que Zigbee2MQTT publie sur `bridge/state` ; après un
+  plantage, c'est le broker qui l'annonce, dans la minute et demie ;
+- _hors ligne_ ne part que si Zigbee2MQTT reste hors ligne plus longtemps que
+  le **Délai avant d'annoncer le bridge hors ligne** (60 s par défaut, dans les
+  réglages avancés) : un redémarrage (une mise à jour, par exemple) revient
+  avant et ne notifie rien du tout. Mettez 0 pour être prévenu tout de suite ;
+  _en ligne_ n'est jamais retardé ;
 - un **broker MQTT** injoignable ne déclenche rien : plus rien ne s'entend
   alors, le bridge compris — l'onglet Configuration signale ce cas ;
 - comme pour les appareils, le premier état entendu après l'installation n'est

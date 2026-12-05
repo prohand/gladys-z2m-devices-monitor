@@ -430,6 +430,26 @@
       "default": 60,
       "min": 10,
       "max": 3600
+    },
+    {
+      "key": "bridge_offline_delay_seconds",
+      "type": "number",
+      "label": {
+        "en": "Delay before announcing the bridge offline (s)",
+        "fr": "Délai avant d'annoncer le bridge hors ligne (s)",
+        "de": "Verzögerung, bevor die Bridge als offline gemeldet wird (s)",
+        "es": "Retraso antes de anunciar el bridge desconectado (s)"
+      },
+      "description": {
+        "en": "How long Zigbee2MQTT must stay offline before the \"bridge went offline\" scene trigger fires, so a restart (an update) notifies nothing. 0 fires at once.",
+        "fr": "Durée pendant laquelle Zigbee2MQTT doit rester hors ligne avant que le déclencheur « bridge hors ligne » parte, pour qu'un redémarrage (une mise à jour) ne notifie rien. 0 le déclenche tout de suite.",
+        "de": "Wie lange Zigbee2MQTT offline bleiben muss, bevor der Szenen-Auslöser „Bridge offline“ auslöst, damit ein Neustart (ein Update) nichts meldet. 0 löst sofort aus.",
+        "es": "Cuánto tiempo debe seguir Zigbee2MQTT desconectado antes de que se active el disparador «bridge desconectado», para que un reinicio (una actualización) no notifique nada. 0 lo activa de inmediato."
+      },
+      "required": false,
+      "default": 60,
+      "min": 0,
+      "max": 3600
     }
   ],
   "actions": [
@@ -773,10 +793,10 @@
         "es": "El bridge de Zigbee2MQTT se ha desconectado"
       },
       "description": {
-        "en": "Fires when Zigbee2MQTT reports itself offline: stopped, crashed or restarting.",
-        "fr": "Se déclenche quand Zigbee2MQTT se signale hors ligne : arrêté, planté ou en redémarrage.",
-        "de": "Löst aus, wenn Zigbee2MQTT sich als offline meldet: gestoppt, abgestürzt oder beim Neustart.",
-        "es": "Se activa cuando Zigbee2MQTT se declara desconectado: detenido, caído o reiniciándose."
+        "en": "Fires when Zigbee2MQTT stays offline longer than the configured delay: stopped or crashed. A quick restart fires nothing.",
+        "fr": "Se déclenche quand Zigbee2MQTT reste hors ligne plus longtemps que le délai réglé : arrêté ou planté. Un redémarrage rapide ne déclenche rien.",
+        "de": "Löst aus, wenn Zigbee2MQTT länger als die eingestellte Verzögerung offline bleibt: gestoppt oder abgestürzt. Ein kurzer Neustart löst nichts aus.",
+        "es": "Se activa cuando Zigbee2MQTT sigue desconectado más allá del retraso configurado: detenido o caído. Un reinicio rápido no activa nada."
       }
     },
     {

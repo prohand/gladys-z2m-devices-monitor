@@ -72,6 +72,8 @@ export class DevicesMonitor {
     this.groupNames = new Set();
 
     this.bridgeOnline = null;
+    /** @type {number|null} When the bridge went offline, while it is; null otherwise. */
+    this.bridgeOfflineSince = null;
     /** @type {string|null} Zigbee2MQTT version, from `bridge/info`; null until heard. */
     this.bridgeVersion = null;
     this.inventoryReceivedAt = null;
@@ -162,10 +164,16 @@ export class DevicesMonitor {
   }
 
   /**
-   * Record the bridge online state.
+   * Record the bridge online state, and when it went offline (the clock of the
+   * `bridge_offline` delay, see `BridgeTransitions`).
    * @param {boolean|null} online - True when the bridge is online, null when unknown.
    */
   setBridgeOnline(online) {
+    if (online !== false) {
+      this.bridgeOfflineSince = null;
+    } else if (this.bridgeOnline !== false) {
+      this.bridgeOfflineSince = this.now();
+    }
     this.bridgeOnline = online;
     this.updateHearing();
   }
@@ -374,6 +382,7 @@ export class DevicesMonitor {
         silent: silent.length,
         silentDevices: silent,
         bridgeOnline: this.bridgeOnline,
+        bridgeOfflineSince: this.bridgeOfflineSince,
         bridgeVersion: this.bridgeVersion,
         inventoryReceived: this.inventoryReceivedAt !== null,
       },

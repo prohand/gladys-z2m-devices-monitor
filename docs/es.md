@@ -279,9 +279,13 @@ lugar de los dispositivos: **El bridge de Zigbee2MQTT se ha desconectado** y
 **El bridge de Zigbee2MQTT vuelve a estar en línea**. No tienen ni filtro ni
 variable: basta con una acción **Enviar mensaje** con su propio texto.
 
-- siguen lo que Zigbee2MQTT publica en `bridge/state`: una parada o un reinicio
-  (una actualización, por ejemplo) da _desconectado_ y luego _en línea_; tras un
-  fallo, es el broker quien lo anuncia, en un minuto y medio aproximadamente;
+- siguen lo que Zigbee2MQTT publica en `bridge/state`; tras un fallo, es el
+  broker quien lo anuncia, en un minuto y medio aproximadamente;
+- _desconectado_ solo se activa si Zigbee2MQTT sigue desconectado más allá del
+  **Retraso antes de anunciar el bridge desconectado** (60 s por defecto, en los
+  ajustes avanzados): un reinicio (una actualización, por ejemplo) vuelve antes
+  y no notifica nada. Ponga 0 para recibir el aviso de inmediato; _en línea_
+  nunca se retrasa;
 - un **broker MQTT** inaccesible no activa nada: entonces ya no se oye nada, el
   bridge incluido — la pestaña Configuración muestra ese caso;
 - como para los dispositivos, el primer estado oído tras la instalación no se
