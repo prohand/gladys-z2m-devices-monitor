@@ -163,11 +163,23 @@ export class DevicesMonitor {
 
   /**
    * Record the bridge online state.
-   * @param {boolean} online - True when the bridge is online.
+   * @param {boolean|null} online - True when the bridge is online, null when unknown.
    */
   setBridgeOnline(online) {
     this.bridgeOnline = online;
     this.updateHearing();
+  }
+
+  /**
+   * Forget the bridge state and version, as if never heard: the configuration
+   * now points at another broker or base topic, i.e. another Zigbee2MQTT, and
+   * the old bridge's state must neither keep the monitor deaf nor serve as the
+   * baseline of the new one's scene triggers. The new bridge's retained
+   * `bridge/state` fills it in again on subscription.
+   */
+  forgetBridge() {
+    this.bridgeVersion = null;
+    this.setBridgeOnline(null);
   }
 
   /**

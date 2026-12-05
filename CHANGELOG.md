@@ -11,7 +11,8 @@ All notable changes to this integration are documented here. The format follows
 - Two scene triggers for Zigbee2MQTT itself, _The Zigbee2MQTT bridge went offline_
   and _The Zigbee2MQTT bridge is back online_, fired on the `bridge/state` flips.
   The first state heard is a baseline and the last one is persisted, so neither
-  an install nor a restart announces anything that did not change.
+  an install nor a restart announces anything that did not change — nor does
+  pointing the integration at another broker or base topic.
 
 ## [2.5.0] - 2026-12-05
 

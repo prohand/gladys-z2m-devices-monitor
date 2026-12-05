@@ -179,7 +179,9 @@ them):
   rules: the first state heard is a baseline, the last one is persisted (`bridge_online` in the
   `/data` file), `null` (not heard yet since the restart) keeps the saved one. A change asks for a
   pass at once instead of waiting for the tick. An unreachable broker fires nothing: the bridge
-  state cannot be heard then.
+  state cannot be heard then. A switch to another broker or base topic (`sameZigbee2mqttInstance`)
+  is another bridge: its state is forgotten (`forgetBridge` + `reset`), so the new one starts from a
+  baseline instead of announcing a flip against the old one.
 - Events go out after the states, so a scene reading `Alive` sees the new value. A failed event is
   not retried. Never fire an event from a scene action handler (the scene would loop).
 - Scene/widget keys, field keys, variable and output keys are stored by the user's scenes and

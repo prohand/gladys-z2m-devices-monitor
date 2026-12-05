@@ -29,7 +29,7 @@ import {
 import { buildAllStates, buildDiscoveredDevices } from './src/devices/index.js';
 import { LastSeenStore } from './src/lastSeenStore.js';
 import { routeMessage } from './src/messageRouter.js';
-import { MqttConnection, sameBrokerConfig } from './src/mqttClient.js';
+import { MqttConnection, sameBrokerConfig, sameZigbee2mqttInstance } from './src/mqttClient.js';
 import { DevicesMonitor } from './src/monitor.js';
 import {
   SCENE_ACTION,
@@ -214,6 +214,13 @@ async function applyConfig(rawConfig) {
     mqtt = null;
     monitor.setListening(false);
     await previous.stop();
+    // Another broker or base topic is another bridge: comparing its state with
+    // the old one's would fire a `bridge_offline` / `bridge_online` for a
+    // change that never happened.
+    if (!sameZigbee2mqttInstance(previousConfig, config)) {
+      monitor.forgetBridge();
+      bridgeTransitions.reset();
+    }
   }
   startMqtt();
 

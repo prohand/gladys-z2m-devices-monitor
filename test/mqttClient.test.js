@@ -24,7 +24,7 @@ import { normalizeConfig } from '../src/config.js';
 // rightly — as an error. Pin the level BEFORE the module builds its logger so
 // the expected failure does not look like a broken test run.
 process.env.LOG_LEVEL = 'silent';
-const { MqttConnection, buildConnectOptions, sameBrokerConfig } =
+const { MqttConnection, buildConnectOptions, sameBrokerConfig, sameZigbee2mqttInstance } =
   await import('../src/mqttClient.js');
 
 /**
@@ -215,6 +215,18 @@ test('sameBrokerConfig only reacts to what actually changes the session', () => 
     ),
     false,
   );
+});
+
+// What decides whether the bridge state is forgotten on a reconfiguration.
+test('sameZigbee2mqttInstance only reacts to another broker or base topic', () => {
+  const base = normalizeConfig({ mqtt_url: 'mqtt://a:1883', base_topic: 'zigbee2mqtt' });
+  const same = (overrides) =>
+    sameZigbee2mqttInstance(base, normalizeConfig({ ...base, ...overrides }));
+  assert.equal(same({ mqtt_password: 'x' }), true, 'new credentials reach the same bridge');
+  assert.equal(same({ mqtt_reject_unauthorized: false }), true);
+  assert.equal(same({ mqtt_url: 'mqtt://user:secret@a:1883' }), true, 'nor in the URL');
+  assert.equal(same({ mqtt_url: 'mqtt://b:1883' }), false);
+  assert.equal(same({ base_topic: 'zigbee2mqtt_garage' }), false);
 });
 
 test('the TLS settings reach the connect options', () => {

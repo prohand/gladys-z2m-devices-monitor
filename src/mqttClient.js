@@ -191,3 +191,26 @@ export function sameBrokerConfig(a, b) {
     a.mqtt_reject_unauthorized === b.mqtt_reject_unauthorized
   );
 }
+
+/**
+ * Do two configurations listen to the same Zigbee2MQTT instance? Narrower than
+ * `sameBrokerConfig`: new credentials or TLS settings reach the same bridge,
+ * whereas another broker or base topic is another bridge, whose state says
+ * nothing about the last one heard (see `DevicesMonitor.forgetBridge`).
+ * Credentials carried by the URL are left out of the comparison.
+ * @param {Record<string, unknown>} a - First configuration.
+ * @param {Record<string, unknown>} b - Second configuration.
+ * @returns {boolean} True when both point at the same bridge.
+ */
+export function sameZigbee2mqttInstance(a, b) {
+  return brokerAddress(a.mqtt_url) === brokerAddress(b.mqtt_url) && a.base_topic === b.base_topic;
+}
+
+/**
+ * A broker URL without the credentials it may carry (`mqtt://user:pass@host`).
+ * @param {unknown} url - A broker URL.
+ * @returns {string} The URL with no userinfo.
+ */
+function brokerAddress(url) {
+  return String(url ?? '').replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/?#]*@/i, '$1');
+}
