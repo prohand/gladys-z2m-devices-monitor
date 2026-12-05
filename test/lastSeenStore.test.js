@@ -20,7 +20,7 @@ async function createStore() {
   return { store: new LastSeenStore({ filePath }), filePath };
 }
 
-const EMPTY = { devices: {}, verdicts: {}, heardAt: null };
+const EMPTY = { devices: {}, verdicts: {}, heardAt: null, bridgeOnline: null };
 
 test('a missing file reads as an empty history, without noise', async () => {
   const { store } = await createStore();
@@ -33,6 +33,7 @@ test('what is saved is what is loaded back', async () => {
     devices: { '0x00158d0001111111': { last_seen: 1767225600000 } },
     verdicts: { '0x00158d0001111111': false },
     heardAt: 1767225700000,
+    bridgeOnline: false,
   };
   assert.equal(await store.save(history), true);
   assert.deepEqual(await store.load(), history);
@@ -44,7 +45,12 @@ test('a file written before the verdicts existed still restores its timestamps',
   const { store, filePath } = await createStore();
   const devices = { a: { last_seen: 1 } };
   await writeFile(filePath, JSON.stringify({ version: 1, devices }), 'utf8');
-  assert.deepEqual(await store.load(), { devices, verdicts: {}, heardAt: null });
+  assert.deepEqual(await store.load(), {
+    devices,
+    verdicts: {},
+    heardAt: null,
+    bridgeOnline: null,
+  });
 });
 
 test('the file is written atomically, so a kill mid-write leaves no truncated JSON', async () => {
@@ -111,4 +117,16 @@ test('a failed save does not block the ones queued after it', async () => {
   const next = store.save({ devices: {} });
   assert.equal(await failed, false);
   assert.equal(await next, false, 'resolved, not stuck behind the failure');
+});
+
+// "Never heard" is not a state: writing it would turn the next run's first
+// retained `bridge/state` into a baseline, and a bridge that went down while
+// the container was stopped would never be announced.
+test('an unknown bridge state is not written, and a foreign one is not read', async () => {
+  const { store, filePath } = await createStore();
+  await store.save({ devices: {}, verdicts: {}, bridgeOnline: null });
+  assert.equal('bridge_online' in JSON.parse(await readFile(filePath, 'utf8')), false);
+
+  await writeFile(filePath, JSON.stringify({ version: 1, devices: {}, bridge_online: 'yes' }));
+  assert.equal((await store.load()).bridgeOnline, null);
 });

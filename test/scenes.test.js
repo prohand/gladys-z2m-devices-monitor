@@ -5,6 +5,7 @@ import { zigbeeExternalIds } from '../src/devices/index.js';
 import { DevicesMonitor } from '../src/monitor.js';
 import {
   SCENE_TRIGGER,
+  buildBridgeSceneEvent,
   buildSceneEvents,
   getDeviceStatus,
   getSilentDevices,
@@ -84,6 +85,14 @@ test('scene event data stays flat and scalar, as the host API requires', () => {
       assert.ok(['string', 'number', 'boolean'].includes(typeof value), `${value} is not a scalar`);
     }
   }
+});
+
+test('a bridge flip fires its own trigger, with nothing to filter on', () => {
+  assert.deepEqual(buildBridgeSceneEvent('offline'), {
+    key: SCENE_TRIGGER.BRIDGE_OFFLINE,
+    data: {},
+  });
+  assert.deepEqual(buildBridgeSceneEvent('online'), { key: SCENE_TRIGGER.BRIDGE_ONLINE, data: {} });
 });
 
 test('get_silent_devices counts and names the silent devices', () => {

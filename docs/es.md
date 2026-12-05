@@ -272,6 +272,23 @@ Conviene saber sobre este activador:
 - el activador **Un dispositivo Zigbee vuelve a dar señales de vida** funciona
   igual, para decir «falsa alarma, ha vuelto».
 
+### Cuando el propio Zigbee2MQTT cae
+
+Otros dos activadores de la categoría **Integraciones** vigilan el bridge en
+lugar de los dispositivos: **El bridge de Zigbee2MQTT se ha desconectado** y
+**El bridge de Zigbee2MQTT vuelve a estar en línea**. No tienen ni filtro ni
+variable: basta con una acción **Enviar mensaje** con su propio texto.
+
+- siguen lo que Zigbee2MQTT publica en `bridge/state`: una parada o un reinicio
+  (una actualización, por ejemplo) da _desconectado_ y luego _en línea_; tras un
+  fallo, es el broker quien lo anuncia, en un minuto y medio aproximadamente;
+- un **broker MQTT** inaccesible no activa nada: entonces ya no se oye nada, el
+  bridge incluido — la pestaña Configuración muestra ese caso;
+- como para los dispositivos, el primer estado oído tras la instalación no se
+  anuncia, y el último estado sobrevive a los reinicios: un bridge que cayó
+  mientras la integración estaba detenida se anuncia cuando esta vuelve a
+  arrancar.
+
 ### Con el dispositivo Zigbee2MQTT monitor
 
 El método anterior, todavía válido. Se activa una vez, cuando el número de

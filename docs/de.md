@@ -278,6 +278,24 @@ Gut zu wissen über diesen Auslöser:
 - der Auslöser **Ein Zigbee-Gerät meldet sich zurück** funktioniert genauso, um
   „Fehlalarm, es ist wieder da“ zu sagen.
 
+### Wenn Zigbee2MQTT selbst ausfällt
+
+Zwei weitere Auslöser in der Kategorie **Integrationen** überwachen die Bridge
+statt der Geräte: **Die Zigbee2MQTT-Bridge ist offline gegangen** und **Die
+Zigbee2MQTT-Bridge ist wieder online**. Sie haben weder Filter noch Variablen:
+Eine Aktion **Nachricht senden** mit deinem eigenen Text genügt.
+
+- sie folgen dem, was Zigbee2MQTT auf `bridge/state` veröffentlicht: Ein Stopp
+  oder ein Neustart (etwa ein Update) ergibt _offline_ und danach _online_; nach
+  einem Absturz meldet es der Broker, innerhalb von etwa anderthalb Minuten;
+- ist der **MQTT-Broker** nicht erreichbar, wird nichts ausgelöst: Dann ist gar
+  nichts mehr zu hören, auch die Bridge nicht — der Tab Konfiguration zeigt diesen
+  Fall;
+- wie bei den Geräten wird der erste Zustand nach der Installation nicht
+  gemeldet, und der letzte Zustand übersteht Neustarts: Eine Bridge, die
+  ausgefallen ist, während die Integration gestoppt war, wird bei deren Neustart
+  gemeldet.
+
 ### Mit dem Gerät Zigbee2MQTT monitor
 
 Die frühere Methode, weiterhin gültig. Sie löst einmal aus, wenn die Zahl der

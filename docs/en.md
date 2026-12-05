@@ -262,6 +262,22 @@ Good to know about this trigger:
 - the **A Zigbee device is back** trigger works the same way, to say "false
   alarm, it came back".
 
+### When Zigbee2MQTT itself goes down
+
+Two more triggers in the **Integrations** category watch the bridge rather than
+the devices: **The Zigbee2MQTT bridge went offline** and **The Zigbee2MQTT
+bridge is back online**. They have no filter and no variable: a **Send Message**
+action with your own text is all they need.
+
+- they follow what Zigbee2MQTT publishes on `bridge/state`: a stop or a restart
+  (an update, for instance) fires _offline_ then _back online_; after a crash,
+  the broker announces it, within about a minute and a half;
+- an unreachable **MQTT broker** fires nothing: nothing can be heard then, the
+  bridge included — the Configuration tab shows that case;
+- as for the devices, the first state heard after install is not announced, and
+  the last state survives restarts: a bridge that went down while the
+  integration was stopped is announced when it starts again.
+
 ### With the Zigbee2MQTT monitor device
 
 The former method, still valid. It fires once, when the number of silent

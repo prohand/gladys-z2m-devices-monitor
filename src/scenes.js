@@ -22,6 +22,8 @@ import { filterByPowerSource, powerSourceOf } from './monitor.js';
 export const SCENE_TRIGGER = {
   DEVICE_SILENT: 'device_silent',
   DEVICE_BACK: 'device_back',
+  BRIDGE_OFFLINE: 'bridge_offline',
+  BRIDGE_ONLINE: 'bridge_online',
 };
 
 export const SCENE_ACTION = {
@@ -59,6 +61,23 @@ export function buildSceneEvents(gladys, flips) {
       data: { ...data, silence_minutes: device.silenceMinutes },
     };
   });
+}
+
+/**
+ * Turn a flip of `BridgeTransitions.diff()` into a scene event.
+ *
+ * No data: there is one bridge, and nothing worth quoting that the trigger
+ * does not already say. A duration on the way back would need the moment the
+ * bridge went down, which a retained `offline` replayed after a restart does
+ * not carry.
+ * @param {'online'|'offline'} flip - The bridge flip.
+ * @returns {{key: string, data: Record<string, never>}} The event to publish.
+ */
+export function buildBridgeSceneEvent(flip) {
+  return {
+    key: flip === 'online' ? SCENE_TRIGGER.BRIDGE_ONLINE : SCENE_TRIGGER.BRIDGE_OFFLINE,
+    data: {},
+  };
 }
 
 /**

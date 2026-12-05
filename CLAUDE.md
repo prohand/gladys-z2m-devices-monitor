@@ -68,7 +68,8 @@ MQTT broker → mqttClient.js → messageRouter.js → DevicesMonitor (pure stat
 - **`src/singleFlight.js`** — at most one run of a task at a time; the publish pass goes through it.
 - **`src/lastSeenStore.js`** — `/data` persistence of the last-seen map and of the last verdicts.
 - **`src/transitions.js`** — `AliveTransitions`: remembers each device's last verdict and reports the
-  flips, which `index.js` fires as scene triggers.
+  flips, which `index.js` fires as scene triggers; `BridgeTransitions` does the same for the
+  bridge state.
 - **`src/scenes.js`** — pure builders of the scene events and the scene action handlers
   (manifest `scene_triggers` / `scene_actions`).
 - **`src/widget.js`** — the dashboard widget content (manifest `widgets`), in the core vocabulary.
@@ -174,6 +175,11 @@ them):
   advanced: every device goes silent together then, and one event each would be a notification
   storm about a single failure. A device still dead once the network is back is announced when its
   post-outage grace runs out (one threshold after the reconnection, see **Outages**).
+- The bridge triggers (`bridge_offline` / `bridge_online`) follow `bridge/state` with the same
+  rules: the first state heard is a baseline, the last one is persisted (`bridge_online` in the
+  `/data` file), `null` (not heard yet since the restart) keeps the saved one. A change asks for a
+  pass at once instead of waiting for the tick. An unreachable broker fires nothing: the bridge
+  state cannot be heard then.
 - Events go out after the states, so a scene reading `Alive` sees the new value. A failed event is
   not retried. Never fire an event from a scene action handler (the scene would loop).
 - Scene/widget keys, field keys, variable and output keys are stored by the user's scenes and

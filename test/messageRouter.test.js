@@ -124,6 +124,17 @@ test('the bridge state is picked up', () => {
   assert.equal(monitor.snapshot().summary.bridgeOnline, true);
 });
 
+// What makes index.js publish at once: only an actual change, never the
+// retained copy the broker replays on every subscription.
+test('a bridge state change is reported, a replay of the same state is not', () => {
+  const { send } = createRig();
+  assert.equal(send(`${BASE}/bridge/state`, 'online', true).bridgeChanged, true);
+  assert.equal(send(`${BASE}/bridge/state`, 'online', true).bridgeChanged, false);
+  assert.equal(send(`${BASE}/bridge/state`, { state: 'offline' }).bridgeChanged, true);
+  assert.equal(send(`${BASE}/bridge/state`, 'garbage').bridgeChanged, false);
+  assert.equal(send(`${BASE}/bridge/devices`, BRIDGE_DEVICES_PAYLOAD).bridgeChanged, false);
+});
+
 test('the Zigbee2MQTT version is read from bridge/info, never as a sign of life', () => {
   const { monitor, send } = createRig();
   assert.equal(monitor.snapshot().summary.bridgeVersion, null);

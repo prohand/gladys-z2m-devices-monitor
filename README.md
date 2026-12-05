@@ -76,6 +76,8 @@ On top of the devices (Gladys >= 5.1.0):
 - two **scene triggers**, _A Zigbee device went silent_ and _A Zigbee device is
   back_ — one event per device, carrying its name, so the alert scene is one
   trigger and one message;
+- two more for Zigbee2MQTT itself, _The Zigbee2MQTT bridge went offline_ and
+  _The Zigbee2MQTT bridge is back online_, following `bridge/state`;
 - two **scene actions**, _Get the silent Zigbee devices_ and _Check a Zigbee
   device_.
 
@@ -97,7 +99,7 @@ The user documentation lists both names side by side.
 │  ├─ statePublisher.js              # deduplicated, rate-aware state publishing
 │  ├─ singleFlight.js                # one publish pass at a time
 │  ├─ lastSeenStore.js               # /data persistence, so a restart forgets nothing
-│  ├─ transitions.js                 # alive/silent flips, the source of the scene triggers
+│  ├─ transitions.js                 # alive/silent and bridge flips, the source of the scene triggers
 │  ├─ scenes.js                      # scene trigger events + scene action handlers
 │  ├─ widget.js                      # the dashboard widget content
 │  ├─ actions.js                     # the Configuration screen buttons
@@ -148,7 +150,8 @@ outage to speak again; one already dead before it stays dead.
 is persisted next to the last-seen map: a device seen for the first time is a
 baseline (installing or upgrading announces nothing), and the verdicts are frozen
 while the broker is unreachable or the bridge offline, so a Zigbee2MQTT outage is
-not one notification per device.
+not one notification per device — the bridge triggers announce it once. The last
+bridge state is persisted the same way.
 
 ## Run it locally
 
