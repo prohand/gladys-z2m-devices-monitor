@@ -12,7 +12,8 @@
 // only a flip if the verdict before the restart is known. And `heard_at`, the
 // last moment the monitor could hear the network: the container being down is
 // an outage, and the monitor forgives an outage only when it knows when it
-// began (see `DevicesMonitor.restore`).
+// began (see `DevicesMonitor.restore`). And `bridge_online`, the last bridge
+// state announced (see `BridgeTransitions`), for the same flip reason.
 //
 // Writing is best-effort: a broken or read-only volume degrades the integration
 // to "forgets across restarts", it never takes it down.
@@ -32,12 +33,12 @@ import { createLogger } from '@gladysassistant/integration-sdk';
 
 const logger = createLogger({ name: 'store' });
 
-// Still 1: `verdicts` and `heard_at` are additions an older reader simply
-// ignores, and a file written before them reads as "no verdict yet" — a
-// baseline, never a flip — and "no known outage".
+// Still 1: `verdicts`, `heard_at` and `bridge_online` are additions an older
+// reader simply ignores, and a file written before them reads as "no verdict
+// yet" — a baseline, never a flip — and "no known outage".
 const FILE_VERSION = 1;
 
-/** @typedef {{devices: Record<string, {last_seen: number}>, verdicts: Record<string, boolean>, heardAt?: number|null}} PersistedHistory */
+/** @typedef {{devices: Record<string, {last_seen: number}>, verdicts: Record<string, boolean>, heardAt?: number|null, bridgeOnline?: boolean|null}} PersistedHistory */
 
 export class LastSeenStore {
   /**
@@ -57,7 +58,7 @@ export class LastSeenStore {
    * @returns {Promise<PersistedHistory>} The history, empty on a first run or an unreadable file.
    */
   async load() {
-    const empty = { devices: {}, verdicts: {}, heardAt: null };
+    const empty = { devices: {}, verdicts: {}, heardAt: null, bridgeOnline: null };
     let raw;
     try {
       raw = await readFile(this.filePath, 'utf8');
@@ -77,7 +78,8 @@ export class LastSeenStore {
       const verdicts =
         parsed.verdicts && typeof parsed.verdicts === 'object' ? parsed.verdicts : {};
       const heardAt = Number.isFinite(parsed.heard_at) ? parsed.heard_at : null;
-      return { devices: parsed.devices, verdicts, heardAt };
+      const bridgeOnline = typeof parsed.bridge_online === 'boolean' ? parsed.bridge_online : null;
+      return { devices: parsed.devices, verdicts, heardAt, bridgeOnline };
     } catch (err) {
       logger.warn(`Ignoring ${this.filePath}: invalid JSON`, err);
       return empty;
@@ -95,6 +97,7 @@ export class LastSeenStore {
    * @param {Record<string, {last_seen: number}>} history.devices - Last-seen map, keyed by IEEE address.
    * @param {Record<string, boolean>} [history.verdicts] - Last verdicts, keyed by IEEE address.
    * @param {number|null} [history.heardAt] - Last moment the monitor could hear the network.
+   * @param {boolean|null} [history.bridgeOnline] - Last bridge state announced.
    * @returns {Promise<boolean>} True when the write succeeded.
    */
   save(history) {
@@ -140,13 +143,16 @@ export class LastSeenStore {
 
 /**
  * The on-disk shape of a history.
- * @param {{devices: object, verdicts?: object, heardAt?: number|null}} history - What to persist.
+ * @param {PersistedHistory} history - What to persist.
  * @returns {object} The JSON document written to `/data`.
  */
-function toFile({ devices, verdicts = {}, heardAt = null }) {
+function toFile({ devices, verdicts = {}, heardAt = null, bridgeOnline = null }) {
   const file = { version: FILE_VERSION, devices, verdicts };
   if (Number.isFinite(heardAt)) {
     file.heard_at = heardAt;
+  }
+  if (typeof bridgeOnline === 'boolean') {
+    file.bridge_online = bridgeOnline;
   }
   return file;
 }

@@ -763,6 +763,36 @@
           }
         }
       ]
+    },
+    {
+      "key": "bridge_offline",
+      "label": {
+        "en": "The Zigbee2MQTT bridge went offline",
+        "fr": "Le bridge Zigbee2MQTT passe hors ligne",
+        "de": "Die Zigbee2MQTT-Bridge ist offline gegangen",
+        "es": "El bridge de Zigbee2MQTT se ha desconectado"
+      },
+      "description": {
+        "en": "Fires when Zigbee2MQTT reports itself offline: stopped, crashed or restarting.",
+        "fr": "Se déclenche quand Zigbee2MQTT se signale hors ligne : arrêté, planté ou en redémarrage.",
+        "de": "Löst aus, wenn Zigbee2MQTT sich als offline meldet: gestoppt, abgestürzt oder beim Neustart.",
+        "es": "Se activa cuando Zigbee2MQTT se declara desconectado: detenido, caído o reiniciándose."
+      }
+    },
+    {
+      "key": "bridge_online",
+      "label": {
+        "en": "The Zigbee2MQTT bridge is back online",
+        "fr": "Le bridge Zigbee2MQTT revient en ligne",
+        "de": "Die Zigbee2MQTT-Bridge ist wieder online",
+        "es": "El bridge de Zigbee2MQTT vuelve a estar en línea"
+      },
+      "description": {
+        "en": "Fires when Zigbee2MQTT reports itself online again after being offline.",
+        "fr": "Se déclenche quand Zigbee2MQTT se signale de nouveau en ligne après avoir été hors ligne.",
+        "de": "Löst aus, wenn Zigbee2MQTT sich nach einem Ausfall wieder als online meldet.",
+        "es": "Se activa cuando Zigbee2MQTT vuelve a declararse en línea tras haber estado desconectado."
+      }
     }
   ],
   "scene_actions": [

@@ -31,10 +31,16 @@ import { LastSeenStore } from './src/lastSeenStore.js';
 import { routeMessage } from './src/messageRouter.js';
 import { MqttConnection, sameBrokerConfig } from './src/mqttClient.js';
 import { DevicesMonitor } from './src/monitor.js';
-import { SCENE_ACTION, buildSceneEvents, getDeviceStatus, getSilentDevices } from './src/scenes.js';
+import {
+  SCENE_ACTION,
+  buildBridgeSceneEvent,
+  buildSceneEvents,
+  getDeviceStatus,
+  getSilentDevices,
+} from './src/scenes.js';
 import { singleFlight } from './src/singleFlight.js';
 import { StatePublisher } from './src/statePublisher.js';
-import { AliveTransitions } from './src/transitions.js';
+import { AliveTransitions, BridgeTransitions } from './src/transitions.js';
 import { WIDGET, buildNetworkHealthWidget, networkHealthSignature } from './src/widget.js';
 
 // Zigbee2MQTT republishes its whole inventory on any change; coalesce the bursts
@@ -53,6 +59,7 @@ const monitor = new DevicesMonitor({ config });
 const store = new LastSeenStore();
 const publisher = new StatePublisher({ gladys });
 const transitions = new AliveTransitions();
+const bridgeTransitions = new BridgeTransitions();
 const statusReporter = new ConnectionStatusReporter({ gladys });
 
 /** @type {MqttConnection | null} */
@@ -247,7 +254,7 @@ function startMqtt() {
  * @param {{retained: boolean}} meta - Message metadata.
  */
 function handleMqttMessage(topic, payload, { retained }) {
-  const { inventoryUpdated } = routeMessage({
+  const { inventoryUpdated, bridgeChanged } = routeMessage({
     monitor,
     baseTopic: config.base_topic,
     topic,
@@ -256,6 +263,11 @@ function handleMqttMessage(topic, payload, { retained }) {
   });
   if (inventoryUpdated) {
     scheduleDiscoveryPublish();
+  }
+  // The bridge triggers (and the `Bridge online` feature) are not left waiting
+  // for the next tick: "Zigbee2MQTT is down" a minute late is a minute lost.
+  if (bridgeChanged) {
+    requestPublish().catch((err) => logger.error('Failed to publish the bridge state', err));
   }
 }
 
@@ -337,10 +349,19 @@ async function publishStates() {
 }
 
 /**
- * Fire the scene triggers for the devices whose verdict just flipped.
+ * Fire the scene triggers for the bridge and the devices whose state just
+ * flipped.
  * @param {object} snapshot - A `DevicesMonitor.snapshot()` result.
  */
 async function publishSceneEvents(snapshot) {
+  const bridgeFlip = bridgeTransitions.diff(snapshot);
+  if (bridgeFlip) {
+    const { key, data } = buildBridgeSceneEvent(bridgeFlip);
+    // Not retried either, for the same reason as the devices below.
+    await gladys
+      .publishSceneEvent(key, data)
+      .catch((err) => logger.error(`Failed to fire "${key}"`, err));
+  }
   const flips = transitions.diff(snapshot, { listening: Boolean(mqtt?.connected) });
   for (const { key, data } of buildSceneEvents(gladys, flips)) {
     // Not retried: the verdict has moved on, and a replay later would announce
@@ -373,6 +394,7 @@ function persistedHistory() {
     devices: monitor.serialize(),
     verdicts: transitions.serialize(),
     heardAt: monitor.lastHeardAt(),
+    bridgeOnline: bridgeTransitions.serialize(),
   };
 }
 
@@ -443,6 +465,7 @@ async function startPersistence() {
   const history = await store.load();
   monitor.restore(history.devices, { heardAt: history.heardAt });
   transitions.restore(history.verdicts);
+  bridgeTransitions.restore(history.bridgeOnline);
   persistTimer = setInterval(() => {
     store.save(persistedHistory()).catch(() => {});
   }, PERSIST_INTERVAL_MS);

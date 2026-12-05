@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeConfig } from '../src/config.js';
 import { DevicesMonitor } from '../src/monitor.js';
-import { AliveTransitions } from '../src/transitions.js';
+import { AliveTransitions, BridgeTransitions } from '../src/transitions.js';
 import { parseBridgeDevices } from '../src/z2m/payloads.js';
 import {
   BRIDGE_DEVICES_PAYLOAD,
@@ -183,4 +183,61 @@ test('an excluded device leaves the tracking, and comes back as a baseline', () 
   clock.advanceMinutes(121);
   monitor.setConfig(normalizeConfig());
   assert.deepEqual(transitions.diff(monitor.snapshot()), []);
+});
+
+/**
+ * A snapshot carrying only a bridge state, which is all `BridgeTransitions` reads.
+ * @param {boolean|null} bridgeOnline - Bridge state.
+ * @returns {{summary: {bridgeOnline: boolean|null}}} A minimal snapshot.
+ */
+function bridgeSnapshot(bridgeOnline) {
+  return { summary: { bridgeOnline } };
+}
+
+// Installing the integration while Zigbee2MQTT is down must not announce it.
+test('the first bridge state heard is a baseline, never a flip', () => {
+  const bridge = new BridgeTransitions();
+  assert.equal(bridge.diff(bridgeSnapshot(null)), null);
+  assert.equal(bridge.diff(bridgeSnapshot(false)), null);
+  assert.equal(bridge.serialize(), false);
+});
+
+test('the bridge fires once when it goes offline, and once when it is back', () => {
+  const bridge = new BridgeTransitions();
+  bridge.diff(bridgeSnapshot(true));
+  assert.equal(bridge.diff(bridgeSnapshot(false)), 'offline');
+  assert.equal(bridge.diff(bridgeSnapshot(false)), null, 'still offline is not news');
+  assert.equal(bridge.diff(bridgeSnapshot(true)), 'online');
+  assert.equal(bridge.diff(bridgeSnapshot(true)), null);
+});
+
+// After a restart the monitor knows nothing until the broker replays the
+// retained `bridge/state`: that wait must not erase the saved state.
+test('the saved bridge state carries the flip across a restart', () => {
+  const bridge = new BridgeTransitions();
+  bridge.restore(true);
+  assert.equal(bridge.diff(bridgeSnapshot(null)), null);
+  assert.equal(bridge.serialize(), true);
+  // Zigbee2MQTT went down while the container was stopped.
+  assert.equal(bridge.diff(bridgeSnapshot(false)), 'offline');
+
+  const again = new BridgeTransitions();
+  again.restore(bridge.serialize());
+  assert.equal(again.diff(bridgeSnapshot(false)), null, 'already announced before the restart');
+});
+
+test('a corrupted bridge state is ignored', () => {
+  const bridge = new BridgeTransitions();
+  bridge.restore('online');
+  bridge.restore(undefined);
+  assert.equal(bridge.serialize(), null);
+});
+
+// The snapshot the monitor really builds carries the state the router fed it.
+test('the bridge transitions read the monitor snapshot as it is', () => {
+  const { monitor } = createMonitor();
+  const bridge = new BridgeTransitions();
+  bridge.diff(monitor.snapshot());
+  monitor.setBridgeOnline(false);
+  assert.equal(bridge.diff(monitor.snapshot()), 'offline');
 });

@@ -22,6 +22,10 @@
 //     skipped, so a device still dead once the network is back is announced
 //     at that point, and one that came back is not announced at all.
 //
+// The bridge itself gets the same treatment in `BridgeTransitions`: its
+// online/offline state is what Zigbee2MQTT publishes on `bridge/state`, and a
+// scene wants the moment it changes, not the value.
+//
 // No I/O here either: `index.js` turns the flips into `publishSceneEvent`.
 // -----------------------------------------------------------------------------
 
@@ -93,5 +97,68 @@ export class AliveTransitions {
    */
   serialize() {
     return Object.fromEntries(this.verdicts);
+  }
+}
+
+/**
+ * Online/offline flips of the Zigbee2MQTT bridge, the source of the bridge
+ * scene triggers.
+ *
+ * Same rules as the devices, for the same reasons:
+ *   - the first state ever heard is a baseline: installing the integration
+ *     while Zigbee2MQTT is down announces nothing;
+ *   - the last state survives a restart (`serialize`/`restore`): the broker
+ *     replays the retained `bridge/state` on every subscription, and without
+ *     the saved value a bridge that went down while the container was stopped
+ *     would read as a baseline and never be announced;
+ *   - "not heard yet" (`null`, right after a restart) is not a state: the
+ *     saved one is kept until the retained message arrives.
+ *
+ * Evaluated once per publish pass, like the devices: a flip and its reverse
+ * that both land before the next pass cancel out — a pass is asked the moment
+ * the state changes, so that window is short, except while Gladys is
+ * unreachable (no pass runs then; the reconnection compares with the last
+ * state announced).
+ */
+export class BridgeTransitions {
+  constructor() {
+    /** @type {boolean|null} Last state announced, or taken as the baseline. */
+    this.online = null;
+  }
+
+  /**
+   * Compare the bridge state of a snapshot with the last one and advance it.
+   * @param {object} snapshot - A `DevicesMonitor.snapshot()` result.
+   * @returns {'online'|'offline'|null} The flip, or null when there is none.
+   */
+  diff(snapshot) {
+    const current = snapshot.summary.bridgeOnline;
+    if (typeof current !== 'boolean') {
+      return null;
+    }
+    const previous = this.online;
+    this.online = current;
+    if (previous === null || previous === current) {
+      return null;
+    }
+    return current ? 'online' : 'offline';
+  }
+
+  /**
+   * Replay the state persisted by a previous run.
+   * @param {unknown} saved - Persisted state.
+   */
+  restore(saved) {
+    if (typeof saved === 'boolean') {
+      this.online = saved;
+    }
+  }
+
+  /**
+   * Build the value to persist, so `restore()` can replay it after a restart.
+   * @returns {boolean|null} The last state, null when never heard.
+   */
+  serialize() {
+    return this.online;
   }
 }

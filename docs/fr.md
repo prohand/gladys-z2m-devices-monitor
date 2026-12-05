@@ -276,6 +276,23 @@ Bon à savoir sur ce déclencheur :
 - le déclencheur **Un appareil Zigbee redonne signe de vie** fonctionne de la même
   façon, pour dire « fausse alerte, il est revenu ».
 
+### Quand Zigbee2MQTT lui-même tombe
+
+Deux autres déclencheurs de la catégorie **Intégrations** surveillent le bridge
+plutôt que les appareils : **Le bridge Zigbee2MQTT passe hors ligne** et **Le
+bridge Zigbee2MQTT revient en ligne**. Ils n'ont ni filtre ni variable : une
+action **Envoyer un message** avec votre propre texte suffit.
+
+- ils suivent ce que Zigbee2MQTT publie sur `bridge/state` : un arrêt ou un
+  redémarrage (une mise à jour, par exemple) donne _hors ligne_ puis _en
+  ligne_ ; après un plantage, c'est le broker qui l'annonce, dans la minute et
+  demie ;
+- un **broker MQTT** injoignable ne déclenche rien : plus rien ne s'entend
+  alors, le bridge compris — l'onglet Configuration signale ce cas ;
+- comme pour les appareils, le premier état entendu après l'installation n'est
+  pas annoncé, et le dernier état survit aux redémarrages : un bridge tombé
+  pendant que l'intégration était arrêtée est annoncé à son redémarrage.
+
 ### Avec l'appareil Zigbee2MQTT monitor
 
 L'ancienne méthode, toujours valable. Elle se déclenche une seule fois quand le

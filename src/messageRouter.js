@@ -40,11 +40,12 @@ const logger = createLogger({ name: 'router' });
  * @param {string} options.topic - Full MQTT topic of the message.
  * @param {Buffer} options.payload - Raw MQTT payload.
  * @param {boolean} [options.retained] - Whether the broker replayed a stored message.
- * @returns {{kind: string, inventoryUpdated: boolean}} What was done with the message.
+ * @returns {{kind: string, inventoryUpdated: boolean, bridgeChanged: boolean}} What was done with the message.
  */
 export function routeMessage({ monitor, baseTopic, topic, payload, retained = false }) {
   const { kind, friendlyName } = parseTopic(topic, baseTopic, monitor.knownFriendlyNames());
   let inventoryUpdated = false;
+  let bridgeChanged = false;
 
   switch (kind) {
     case TOPIC_KINDS.BRIDGE_DEVICES: {
@@ -81,6 +82,8 @@ export function routeMessage({ monitor, baseTopic, topic, payload, retained = fa
       const online = parseBridgeState(parsePayload(payload));
       if (online !== undefined) {
         logger.info(`Zigbee2MQTT bridge is ${online ? 'online' : 'offline'}`);
+        // The retained copy replayed on every subscription changes nothing.
+        bridgeChanged = online !== monitor.bridgeOnline;
         monitor.setBridgeOnline(online);
       }
       break;
@@ -144,5 +147,5 @@ export function routeMessage({ monitor, baseTopic, topic, payload, retained = fa
       break; // commands, other bridge topics, foreign topics
   }
 
-  return { kind, inventoryUpdated };
+  return { kind, inventoryUpdated, bridgeChanged };
 }

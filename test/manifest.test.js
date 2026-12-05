@@ -14,6 +14,7 @@ import { DevicesMonitor } from '../src/monitor.js';
 import {
   SCENE_ACTION,
   SCENE_TRIGGER,
+  buildBridgeSceneEvent,
   buildSceneEvents,
   getDeviceStatus,
   getSilentDevices,
@@ -191,10 +192,14 @@ test('the manifest declares exactly the scene triggers the code fires', () => {
 test('every trigger filter and variable is present in the event data', () => {
   const { gladys, monitor } = createRuntime();
   const device = monitor.snapshot().devices.find((entry) => entry.ieeeAddress === PLUG_IEEE);
-  const events = buildSceneEvents(gladys, [
-    { type: 'silent', device },
-    { type: 'back', device },
-  ]);
+  const events = [
+    ...buildSceneEvents(gladys, [
+      { type: 'silent', device },
+      { type: 'back', device },
+    ]),
+    buildBridgeSceneEvent('offline'),
+    buildBridgeSceneEvent('online'),
+  ];
   for (const trigger of manifest.scene_triggers) {
     const event = events.find((candidate) => candidate.key === trigger.key);
     // A filter missing from the data never matches; a variable missing from it
