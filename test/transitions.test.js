@@ -241,3 +241,35 @@ test('the bridge transitions read the monitor snapshot as it is', () => {
   monitor.setBridgeOnline(false);
   assert.equal(bridge.diff(monitor.snapshot()), 'offline');
 });
+
+// Another broker or base topic is another bridge: its first state is a baseline.
+test('after a switch to another bridge, its first state is not a flip', () => {
+  const { monitor } = createMonitor();
+  const bridge = new BridgeTransitions();
+  monitor.setBridgeOnline(false);
+  bridge.diff(monitor.snapshot());
+
+  monitor.forgetBridge();
+  bridge.reset();
+  assert.equal(bridge.diff(monitor.snapshot()), null, 'not heard yet');
+  assert.equal(bridge.serialize(), null);
+  monitor.setBridgeOnline(true);
+  assert.equal(bridge.diff(monitor.snapshot()), null, 'the new bridge being online is no news');
+  monitor.setBridgeOnline(false);
+  assert.equal(bridge.diff(monitor.snapshot()), 'offline');
+});
+
+// The old bridge being offline must not keep the monitor deaf to the new one.
+test('forgetBridge clears the bridge state and version, and lifts the deafness', () => {
+  const { monitor } = createMonitor();
+  monitor.setBridgeVersion('2.7.1');
+  monitor.setBridgeOnline(false);
+  monitor.setListening(true);
+  assert.equal(monitor.hearing, false);
+
+  monitor.forgetBridge();
+  const { summary } = monitor.snapshot();
+  assert.equal(summary.bridgeOnline, null);
+  assert.equal(summary.bridgeVersion, null);
+  assert.equal(monitor.hearing, true);
+});

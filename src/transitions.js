@@ -145,6 +145,15 @@ export class BridgeTransitions {
   }
 
   /**
+   * Back to "never heard": the next state heard is a baseline. For a switch to
+   * another Zigbee2MQTT (broker or base topic), whose state compared with the
+   * old one's would announce a flip that never happened.
+   */
+  reset() {
+    this.online = null;
+  }
+
+  /**
    * Replay the state persisted by a previous run.
    * @param {unknown} saved - Persisted state.
    */
