@@ -71,7 +71,7 @@ covers every device, including the ones paired next year.
 On top of the devices (Gladys >= 5.1.0):
 
 - a **Zigbee health** dashboard widget — silent/alive/watched counters, the bridge
-  state and the silent devices with their silence, working before any device is
+  state and version, and the silent devices with their silence, working before any device is
   created in Gladys;
 - two **scene triggers**, _A Zigbee device went silent_ and _A Zigbee device is
   back_ — one event per device, carrying its name, so the alert scene is one

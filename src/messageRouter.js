@@ -24,6 +24,7 @@ import {
   parseBridgeEvent,
   parseBridgeGroups,
   parseBridgeState,
+  parseBridgeVersion,
   parseLastSeen,
   parsePayload,
 } from './z2m/payloads.js';
@@ -81,6 +82,16 @@ export function routeMessage({ monitor, baseTopic, topic, payload, retained = fa
       if (online !== undefined) {
         logger.info(`Zigbee2MQTT bridge is ${online ? 'online' : 'offline'}`);
         monitor.setBridgeOnline(online);
+      }
+      break;
+    }
+
+    case TOPIC_KINDS.BRIDGE_INFO: {
+      // Shown next to the bridge state in the widget; never a sign of life.
+      const version = parseBridgeVersion(parsePayload(payload));
+      if (version && version !== monitor.bridgeVersion) {
+        logger.info(`Zigbee2MQTT version ${version}`);
+        monitor.setBridgeVersion(version);
       }
       break;
     }

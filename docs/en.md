@@ -209,7 +209,7 @@ In **Dashboard → Edit → New widget**, add the **Zigbee health** widget. At a
 glance it shows:
 
 - three counters: **silent**, **alive** and **watched** devices;
-- the state of the **Zigbee2MQTT bridge**;
+- the state of the **Zigbee2MQTT bridge**, with its version;
 - the list of silent devices, with how long each has been quiet (or "never
   seen"). Past 9 devices, the last row tells how many others are silent.
 

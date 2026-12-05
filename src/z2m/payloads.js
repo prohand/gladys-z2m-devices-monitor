@@ -84,6 +84,30 @@ export function parseBridgeState(payload) {
   return readOnlineState(payload);
 }
 
+// Past this length, `version` is no release number worth showing: the widget
+// row it goes in holds 40 characters, and the bridge state comes after it.
+const MAX_VERSION_LENGTH = 20;
+
+/**
+ * Read the Zigbee2MQTT version from `<base_topic>/bridge/info` (retained).
+ *
+ * Only `version` is kept. The same payload carries the whole Zigbee2MQTT
+ * configuration and is republished on every change of it (permit join, log
+ * level...), none of which this integration has any use for.
+ * @param {unknown} payload - Parsed `bridge/info` payload.
+ * @returns {string | undefined} The version (e.g. `2.7.1`), or undefined when unreadable.
+ */
+export function parseBridgeVersion(payload) {
+  if (!payload || typeof payload !== 'object' || typeof payload.version !== 'string') {
+    return undefined;
+  }
+  const version = payload.version.trim();
+  if (version.length === 0 || version.length > MAX_VERSION_LENGTH) {
+    return undefined;
+  }
+  return version;
+}
+
 /**
  * Read a device availability payload (`<base_topic>/<name>/availability`).
  *

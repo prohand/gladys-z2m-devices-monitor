@@ -124,6 +124,18 @@ test('the bridge state is picked up', () => {
   assert.equal(monitor.snapshot().summary.bridgeOnline, true);
 });
 
+test('the Zigbee2MQTT version is read from bridge/info, never as a sign of life', () => {
+  const { monitor, send } = createRig();
+  assert.equal(monitor.snapshot().summary.bridgeVersion, null);
+  const { kind } = send(`${BASE}/bridge/info`, { version: '2.7.1', config: {} });
+  assert.equal(kind, TOPIC_KINDS.BRIDGE_INFO);
+  assert.equal(monitor.snapshot().summary.bridgeVersion, '2.7.1');
+  assert.equal(monitor.pendingByFriendlyName.size, 0);
+  // A cleared retained topic does not erase what was read.
+  send(`${BASE}/bridge/info`, '');
+  assert.equal(monitor.snapshot().summary.bridgeVersion, '2.7.1');
+});
+
 test('Zigbee2MQTT own availability is recorded but never drives the verdict', () => {
   const { monitor, send } = createRig({ default_timeout_minutes: 60 });
   send(`${BASE}/bridge/devices`, BRIDGE_DEVICES_PAYLOAD);

@@ -217,7 +217,7 @@ Modifiez votre tableau de bord et ajoutez le widget **Santé Zigbee**. Il affich
 en un coup d'œil :
 
 - trois compteurs : appareils **silencieux**, **en vie** et **surveillés** ;
-- l'état du **bridge Zigbee2MQTT** ;
+- l'état du **bridge Zigbee2MQTT**, avec sa version ;
 - la liste des appareils silencieux, avec la durée de leur silence (ou « jamais
   vu »). Au-delà de 9 appareils, la dernière ligne indique combien d'autres se
   taisent.

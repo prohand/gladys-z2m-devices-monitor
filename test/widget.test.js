@@ -108,6 +108,37 @@ test('the status list names the silent devices and how long they have been quiet
   assert.equal(status.items.length, 2);
 });
 
+test('the bridge row leads with the Zigbee2MQTT version once bridge/info was heard', () => {
+  const { monitor } = createMonitor();
+  monitor.setBridgeOnline(true);
+  monitor.setBridgeVersion('2.14.4');
+  const [status] = componentsOf(buildNetworkHealthWidget(monitor.snapshot()), 'status');
+  assert.deepEqual(status.items[0].value, {
+    en: '2.14.4 — online',
+    fr: '2.14.4 — en ligne',
+    de: '2.14.4 — online',
+    es: '2.14.4 — en línea',
+  });
+  assert.equal(status.items[0].color, 'success');
+});
+
+// The longest version `parseBridgeVersion` keeps, with the longest state.
+test('the longest version still fits the status row', () => {
+  const { monitor } = createMonitor();
+  monitor.setBridgeOnline(false);
+  monitor.setBridgeVersion('x'.repeat(20));
+  assert.deepEqual(validateWidgetContent(buildNetworkHealthWidget(monitor.snapshot())), []);
+});
+
+// An upgrade of Zigbee2MQTT should show without waiting for the TTL.
+test('the refresh signature moves when the Zigbee2MQTT version changes', () => {
+  const { monitor } = createMonitor();
+  monitor.setBridgeVersion('2.14.3');
+  const before = networkHealthSignature(monitor.snapshot());
+  monitor.setBridgeVersion('2.14.4');
+  assert.notEqual(networkHealthSignature(monitor.snapshot()), before);
+});
+
 test('an all-clear network says so instead of showing an empty list', () => {
   const { monitor } = createMonitor();
   const [status] = componentsOf(buildNetworkHealthWidget(monitor.snapshot()), 'status');

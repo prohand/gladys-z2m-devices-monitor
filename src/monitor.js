@@ -72,6 +72,8 @@ export class DevicesMonitor {
     this.groupNames = new Set();
 
     this.bridgeOnline = null;
+    /** @type {string|null} Zigbee2MQTT version, from `bridge/info`; null until heard. */
+    this.bridgeVersion = null;
     this.inventoryReceivedAt = null;
 
     // Can we hear the network right now? Deaf until the MQTT session is up.
@@ -166,6 +168,16 @@ export class DevicesMonitor {
   setBridgeOnline(online) {
     this.bridgeOnline = online;
     this.updateHearing();
+  }
+
+  /**
+   * Record the Zigbee2MQTT version. Display only: it plays no part in any
+   * verdict, and is not persisted (the broker replays `bridge/info` on every
+   * subscription).
+   * @param {string} version - Version read from `bridge/info`.
+   */
+  setBridgeVersion(version) {
+    this.bridgeVersion = version;
   }
 
   /**
@@ -350,6 +362,7 @@ export class DevicesMonitor {
         silent: silent.length,
         silentDevices: silent,
         bridgeOnline: this.bridgeOnline,
+        bridgeVersion: this.bridgeVersion,
         inventoryReceived: this.inventoryReceivedAt !== null,
       },
     };

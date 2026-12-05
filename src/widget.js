@@ -5,7 +5,7 @@
 // sensor plus the summary device — and the summary device only shows up on a
 // dashboard once the user created it and picked its features one by one. The
 // widget is the one-glance answer: how many are silent, which ones, since when,
-// and whether Zigbee2MQTT itself is up.
+// and whether Zigbee2MQTT itself is up (and in which version).
 //
 // The content is built from a snapshot, never bound to device features: a
 // `device_feature` tile reads nothing until the user created that device in
@@ -85,7 +85,7 @@ export function buildNetworkHealthWidget(snapshot, settings = {}) {
         icon: 'eye',
         color: WIDGET_COLORS.NEUTRAL,
       },
-      { type: 'status', items: [bridgeRow(snapshot.summary.bridgeOnline), ...silentRows(silent)] },
+      { type: 'status', items: [bridgeRow(snapshot.summary), ...silentRows(silent)] },
     ],
   };
 }
@@ -100,16 +100,25 @@ export function buildNetworkHealthWidget(snapshot, settings = {}) {
 export function networkHealthSignature(snapshot) {
   const { summary } = snapshot;
   const silent = summary.silentDevices.map((device) => device.ieeeAddress).join(',');
-  return `${summary.inventoryReceived}|${summary.bridgeOnline}|${summary.monitored}|${silent}`;
+  return [
+    summary.inventoryReceived,
+    summary.bridgeOnline,
+    summary.bridgeVersion,
+    summary.monitored,
+    silent,
+  ].join('|');
 }
 
 /**
  * The bridge row, first of the status list: when every device is silent, it is
- * the one line that says why.
- * @param {boolean|null} bridgeOnline - Bridge state held by the monitor.
+ * the one line that says why. The Zigbee2MQTT version leads the state once
+ * `bridge/info` was heard ("2.7.1 — online"), which tells at a glance whether
+ * an upgrade went through.
+ * @param {{bridgeOnline: boolean|null, bridgeVersion: string|null}} summary - Snapshot summary.
  * @returns {object} A status row.
  */
-function bridgeRow(bridgeOnline) {
+function bridgeRow({ bridgeOnline, bridgeVersion }) {
+  const state = describeBridge(bridgeOnline);
   let color = WIDGET_COLORS.NEUTRAL;
   if (bridgeOnline !== null) {
     color = bridgeOnline ? WIDGET_COLORS.SUCCESS : WIDGET_COLORS.DANGER;
@@ -121,7 +130,9 @@ function bridgeRow(bridgeOnline) {
       de: 'Zigbee2MQTT-Bridge',
       es: 'Bridge Zigbee2MQTT',
     },
-    value: describeBridge(bridgeOnline),
+    value: bridgeVersion
+      ? inEveryLanguage((language) => `${bridgeVersion} — ${state[language]}`)
+      : state,
     icon: 'radio',
     color,
   };
