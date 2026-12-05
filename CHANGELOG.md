@@ -6,6 +6,8 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-05
+
 ### Added
 
 - The widget shows the Zigbee2MQTT version on the bridge row (`2.14.4 — online`),
@@ -155,7 +157,8 @@ First public release.
 - Give a device its value the moment the user creates it
 - Say what the monitor really shows, and stop duplicating the LQI
 
-[Unreleased]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.4.3...HEAD
+[Unreleased]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.4.3...v2.5.0
 [2.4.3]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.4.2...v2.4.3
 [2.4.2]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.4.1...v2.4.2
 [2.4.1]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.4.0...v2.4.1
