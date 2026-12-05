@@ -6,6 +6,8 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-05
+
 ### Added
 
 - Two scene triggers for Zigbee2MQTT itself, _The Zigbee2MQTT bridge went offline_
@@ -165,7 +167,8 @@ First public release.
 - Give a device its value the moment the user creates it
 - Say what the monitor really shows, and stop duplicating the LQI
 
-[Unreleased]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.4.3...v2.5.0
 [2.4.3]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.4.2...v2.4.3
 [2.4.2]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.4.1...v2.4.2
