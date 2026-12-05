@@ -269,9 +269,13 @@ the devices: **The Zigbee2MQTT bridge went offline** and **The Zigbee2MQTT
 bridge is back online**. They have no filter and no variable: a **Send Message**
 action with your own text is all they need.
 
-- they follow what Zigbee2MQTT publishes on `bridge/state`: a stop or a restart
-  (an update, for instance) fires _offline_ then _back online_; after a crash,
-  the broker announces it, within about a minute and a half;
+- they follow what Zigbee2MQTT publishes on `bridge/state`; after a crash, the
+  broker announces it, within about a minute and a half;
+- _offline_ only fires once Zigbee2MQTT has stayed offline for the **Delay
+  before announcing the bridge offline** (60 s by default, in the advanced
+  settings): a restart (an update, for instance) is back before that and
+  notifies nothing at all. Set it to 0 to be told at once; _back online_ is
+  never delayed;
 - an unreachable **MQTT broker** fires nothing: nothing can be heard then, the
   bridge included — the Configuration tab shows that case;
 - as for the devices, the first state heard after install is not announced, and

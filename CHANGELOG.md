@@ -6,6 +6,13 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- _Delay before announcing the bridge offline_ (advanced settings, 60 s by
+  default): _The Zigbee2MQTT bridge went offline_ only fires once Zigbee2MQTT has
+  stayed offline that long, so a restart (an update) no longer sends two
+  notifications. 0 keeps the previous behavior.
+
 ## [2.6.0] - 2026-12-05
 
 ### Added

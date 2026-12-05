@@ -73,6 +73,19 @@ test('normalizeConfig coerces the numeric strings a form sends', () => {
   assert.equal(typeof config.check_interval_seconds, 'number');
 });
 
+// 0 is a real value here (announce at once), unlike the thresholds.
+test('the bridge offline delay accepts 0 and falls back on an unusable value', () => {
+  const delay = (value) =>
+    normalizeConfig({ bridge_offline_delay_seconds: value }).bridge_offline_delay_seconds;
+  assert.equal(delay(undefined), DEFAULT_CONFIG.bridge_offline_delay_seconds);
+  assert.equal(delay(0), 0);
+  assert.equal(delay('0'), 0);
+  assert.equal(delay('120'), 120);
+  for (const value of ['', 'abc', -5, null]) {
+    assert.equal(delay(value), DEFAULT_CONFIG.bridge_offline_delay_seconds, String(value));
+  }
+});
+
 test('normalizeConfig falls back to the default for an unusable number', () => {
   for (const value of ['', 'abc', 0, -5, null]) {
     assert.equal(

@@ -285,9 +285,13 @@ statt der Geräte: **Die Zigbee2MQTT-Bridge ist offline gegangen** und **Die
 Zigbee2MQTT-Bridge ist wieder online**. Sie haben weder Filter noch Variablen:
 Eine Aktion **Nachricht senden** mit deinem eigenen Text genügt.
 
-- sie folgen dem, was Zigbee2MQTT auf `bridge/state` veröffentlicht: Ein Stopp
-  oder ein Neustart (etwa ein Update) ergibt _offline_ und danach _online_; nach
-  einem Absturz meldet es der Broker, innerhalb von etwa anderthalb Minuten;
+- sie folgen dem, was Zigbee2MQTT auf `bridge/state` veröffentlicht; nach einem
+  Absturz meldet es der Broker, innerhalb von etwa anderthalb Minuten;
+- _offline_ löst erst aus, wenn Zigbee2MQTT länger als die **Verzögerung, bevor
+  die Bridge als offline gemeldet wird** offline bleibt (standardmäßig 60 s, in
+  den erweiterten Einstellungen): Ein Neustart (etwa ein Update) ist vorher
+  zurück und meldet gar nichts. Mit 0 wirst du sofort benachrichtigt; _online_
+  wird nie verzögert;
 - ist der **MQTT-Broker** nicht erreichbar, wird nichts ausgelöst: Dann ist gar
   nichts mehr zu hören, auch die Bridge nicht — der Tab Konfiguration zeigt diesen
   Fall;

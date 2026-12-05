@@ -67,6 +67,7 @@ let mqtt = null;
 let tickTimer = null;
 let discoveryTimer = null;
 let deviceCreatedTimer = null;
+let bridgeOfflineTimer = null;
 let persistTimer = null;
 /** @type {Set<string>} External ids of the devices the user just created. */
 const createdDevices = new Set();
@@ -275,7 +276,25 @@ function handleMqttMessage(topic, payload, { retained }) {
   // for the next tick: "Zigbee2MQTT is down" a minute late is a minute lost.
   if (bridgeChanged) {
     requestPublish().catch((err) => logger.error('Failed to publish the bridge state', err));
+    scheduleBridgeOfflineCheck();
   }
+}
+
+/**
+ * Ask for a pass when the `bridge_offline` delay runs out, so the event goes out
+ * on time rather than on the next tick. Cancelled when the bridge comes back:
+ * there is nothing to announce then.
+ */
+function scheduleBridgeOfflineCheck() {
+  clearTimeout(bridgeOfflineTimer);
+  bridgeOfflineTimer = null;
+  if (monitor.bridgeOnline !== false || config.bridge_offline_delay_seconds <= 0) {
+    return;
+  }
+  bridgeOfflineTimer = setTimeout(() => {
+    bridgeOfflineTimer = null;
+    requestPublish().catch((err) => logger.error('Failed to publish the bridge state', err));
+  }, config.bridge_offline_delay_seconds * 1000);
 }
 
 // --- Publishing ----------------------------------------------------------------
@@ -361,7 +380,9 @@ async function publishStates() {
  * @param {object} snapshot - A `DevicesMonitor.snapshot()` result.
  */
 async function publishSceneEvents(snapshot) {
-  const bridgeFlip = bridgeTransitions.diff(snapshot);
+  const bridgeFlip = bridgeTransitions.diff(snapshot, {
+    delayMs: config.bridge_offline_delay_seconds * 1000,
+  });
   if (bridgeFlip) {
     const { key, data } = buildBridgeSceneEvent(bridgeFlip);
     // Not retried either, for the same reason as the devices below.
@@ -505,7 +526,9 @@ function stopTimers() {
   clearInterval(tickTimer);
   clearTimeout(discoveryTimer);
   clearTimeout(deviceCreatedTimer);
+  clearTimeout(bridgeOfflineTimer);
   tickTimer = null;
+  bridgeOfflineTimer = null;
   discoveryTimer = null;
   deviceCreatedTimer = null;
   // Whatever was pending is covered by the full republish of the reconnection.
