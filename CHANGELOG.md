@@ -6,6 +6,10 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.7.1] - 2026-12-22
+
+- Maintenance release, no functional change.
+
 ## [2.7.0] - 2026-12-05
 
 ### Added
@@ -176,7 +180,8 @@ First public release.
 - Give a device its value the moment the user creates it
 - Say what the monitor really shows, and stop duplicating the LQI
 
-[Unreleased]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.7.0...HEAD
+[Unreleased]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.7.1...HEAD
+[2.7.1]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/prohand/gladys-z2m-devices-monitor/compare/v2.4.3...v2.5.0
